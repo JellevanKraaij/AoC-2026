@@ -113,8 +113,7 @@ func part1(input string) int {
 
 func part2(input string) int {
 	buttons := parseInput(input)
-	seen := make(map[int]bool)
-	seen[0] = true
+	seen := map[int]bool{0: true}
 	todo := []int{0}
 
 	for len(todo) > 0 {
