@@ -1,0 +1,38 @@
+package main
+
+import (
+	"testing"
+)
+
+type testCase struct {
+	input string
+	want  int
+}
+
+func runTests(t *testing.T, fn func(string) int, tests []testCase) {
+	t.Helper()
+	for _, test := range tests {
+		t.Run(test.input, func(t *testing.T) {
+			if got := fn(test.input); got != test.want {
+				t.Errorf("got %d, want %d", got, test.want)
+			}
+		})
+	}
+}
+
+func TestPart1(t *testing.T) {
+	runTests(t, part1, []testCase{
+		{"rgbrgbrgbr", 3},
+		{"?rv", 2},
+		{"o??v???y", 5},
+		{"??bg?v??", 4},
+		{"??b?????", 1},
+		{"???", 1},
+	})
+}
+
+func TestPart2(t *testing.T) {
+	runTests(t, part1, []testCase{
+		{"rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r", 16},
+	})
+}
