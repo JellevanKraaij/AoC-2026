@@ -117,11 +117,6 @@ func part1(input string) int {
 	return res
 }
 
-func (a coord) add(b coord) coord { return coord{a.x + b.x, a.y + b.y} }
-func (a coord) sub(b coord) coord { return coord{a.x - b.x, a.y - b.y} }
-func (a coord) mul(k int) coord   { return coord{a.x * k, a.y * k} }
-func (a coord) div(k int) coord   { return coord{a.x / k, a.y / k} }
-
 func (gr grid) positions() map[string]coord {
 	positions := map[string]coord{}
 	for y, row := range gr {
@@ -132,25 +127,50 @@ func (gr grid) positions() map[string]coord {
 	return positions
 }
 
-// Idea (rotate/flip the grid to match lights 1-3) was mine;
-// got help with the math to solve it generally (Cramer's rule).
+func (a coord) add(b coord) coord { return coord{a.x + b.x, a.y + b.y} }
+func (a coord) sub(b coord) coord { return coord{a.x - b.x, a.y - b.y} }
+
+func fitsTargets(positions map[string]coord, targets map[string]coord) (fits bool, offset coord) {
+	first := true
+	for key, target := range targets {
+		if first {
+			offset = target.sub(positions[key])
+			first = false
+			continue
+		}
+		if positions[key].add(offset) != target {
+			return false, offset
+		}
+	}
+	return true, offset
+}
+
+func flipDiag(positions map[string]coord) {
+	for k, point := range positions {
+		positions[k] = coord{x: point.y, y: point.x}
+	}
+}
+
+func flipHor(positions map[string]coord) {
+	for k, point := range positions {
+		positions[k] = coord{x: point.x, y: -point.y}
+	}
+}
+
 func part2(input string, targets map[string]coord, need string) coord {
 	wires := parseInput(input)
 	layout := wires.untangle()
 	positions := layout.positions()
 
-	c12 := positions["2"].sub(positions["1"])
-	c13 := positions["3"].sub(positions["1"])
-	c1n := positions[need].sub(positions["1"])
-	t12 := targets["2"].sub(targets["1"])
-	t13 := targets["3"].sub(targets["1"])
-
-	a, b := c12.x, c12.y
-	c, d := c13.x, c13.y
-	det := a*d - b*c
-
-	right := t12.mul(d).sub(t13.mul(b)).div(det)
-	down := t13.mul(a).sub(t12.mul(c)).div(det)
-
-	return targets["1"].add(right.mul(c1n.x)).add(down.mul(c1n.y))
+	for i := range 8 {
+		if fits, offset := fitsTargets(positions, targets); fits {
+			return positions[need].add(offset)
+		}
+		if i%2 == 0 {
+			flipDiag(positions)
+		} else {
+			flipHor(positions)
+		}
+	}
+	return coord{}
 }
